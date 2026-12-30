@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test The Way You Like — Student UX Case Study</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; background: #f8fafc; color: #0f172a; line-height: 1.5; }
+    .header { text-align: center; margin-bottom: 24px; }
+    .badge-logo { display: inline-block; background: #0f172a; color: #f59e0b; font-weight: 800; padding: 6px 12px; border-radius: 10px; margin-bottom: 8px; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 6px rgba(15,23,42,0.04); }
+    .tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 11px 16px; font-weight: 600; font-size: 14px; transition: 0.2s; }
+    .tab-btn { flex: 1; background: #e2e8f0; color: #334155; }
+    .tab-btn.active { background: #0f172a; color: #ffffff; }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #334155; }
+    input, select, textarea { width: 100%; padding: 9px 11px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+
+    /* Version A: Confusing Portal */
+    .version-a { background: #fffbeb; border: 1px solid #fcd34d; }
+    .role-trap { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; margin-top: 8px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+    .role-trap input { width: auto; margin-top: 3px; }
+    .btn-coral { background: #e11d48; color: #ffffff; width: 100%; margin-top: 14px; font-size: 15px; }
+
+    /* Vibrate Animation */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-8px); }
+    }
+    .vibrate { animation: shake 0.4s ease-in-out; border: 2px solid #e11d48; }
+
+    /* Version B: Clear Redesign */
+    .role-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .role-choice { border: 2px solid #cbd5e1; border-radius: 10px; padding: 12px; text-align: left; background: #ffffff; color: #0f172a; }
+    .role-choice.selected { border-color: #0d9488; background: #f0fdfa; }
+    .pill-group { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+    .pill { background: #f1f5f9; color: #334155; padding: 6px 12px; border-radius: 999px; font-size: 13px; }
+    .pill.selected { background: #0d9488; color: #ffffff; }
+    .free-badge { display: inline-block; background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; margin-top: 12px; }
+    .btn-teal { background: #0d9488; color: #ffffff; width: 100%; margin-top: 14px; font-size: 15px; }
+
+    /* Alerts & Feedback */
+    .alert-box { padding: 12px; border-radius: 8px; margin-top: 12px; font-size: 14px; display: none; }
+    .alert-warn { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+    .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .tag { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .comment-row { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge-logo">UX Lab</div>
+    <h1 style="margin:4px 0;">Test The Way You Like</h1>
+    <p style="color:#475569; margin:0;">Exploring how confusing registration forms and misleading labels affect students unfamiliar with online booking systems.</p>
+  </div>
+
+  <div class="card">
+    <strong>The Case Study:</strong> Many students new to online registration portals get misled by ambiguous labels (like picking <em>"Head Coach"</em> thinking it means receiving guidance) or frustrated when a form vibrates and closes without confirming submission. Test both versions below using sample details only—no real personal data needed!
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('A')">Version A: Confusing Portal</button>
+    <button class="tab-btn" onclick="switchTab('B')">Version B: Clear Redesign</button>
+  </div>
+
+  <!-- VERSION A -->
+  <div id="portalA" class="card version-a">
+    <h3 style="margin-top:0;">Registration & Guidance Portal</h3>
+    <div id="formA-body">
+      <div class="grid-2">
+        <div><label>Full Name</label><input placeholder="Sample Name" /></div>
+        <div><label>Email ID</label><input placeholder="sample@email.com" /></div>
+        <div><label>Contact Info</label><input placeholder="0000000000" /></div>
+        <div><label>Class / Age</label><input placeholder="e.g., Class 9 / 14" /></div>
+        <div><label>School Name</label><input placeholder="Sample School" /></div>
+        <div><label>City & Country</label><input placeholder="City, Country" /></div>
+      </div>
+
+      <label>Why did you come? (Purpose of visit)</label>
+      <select>
+        <option>Select purpose...</option>
+        <option>Admissions Guide</option>
+        <option>Study Timetable</option>
+        <option>General Inquiry</option>
+      </select>
+
+      <label style="display:flex; align-items:center; gap:8px; margin-top:12px;">
+        <input type="checkbox" style="width:auto;" /> Will your parents sit with you?
+      </label>
+
+      <label>Choose Guidance Role:</label>
+      <label class="role-trap">
+        <input type="checkbox" id="trap-head" checked />
+        <div><strong>Head Coach</strong><br><span style="font-size:12px; color:#475569;">To guide all types of things — every and each thing</span></div>
+      </label>
+      <label class="role-trap">
+        <input type="checkbox" id="trap-essay" />
+        <div><strong>Essay Coach</strong><br><span style="font-size:12px; color:#475569;">Guide essay — only tells how to write essays</span></div>
+      </label>
+
+      <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#9f1239;">
+        <input type="checkbox" id="trap-fee" checked style="width:auto;" /> Registration Fee: $99 (Required for access)
+      </label>
+
+      <button class="btn-coral" onclick="submitVersionA()">Proceed & Register</button>
+    </div>
+    <div id="resultA" class="alert-box alert-warn"></div>
+  </div>
+
+  <!-- VERSION B -->
+  <div id="portalB" class="card" style="display:none;">
+    <h3 style="margin-top:0;">Choose Your True Role</h3>
+    <div class="role-cards">
+      <button type="button" id="btn-student" class="role-choice selected" onclick="selectRoleB('Student')">
+        <strong>I am a Student</strong><br><span style="font-size:12px; color:#475569;">I need guidance (Learner)</span>
+      </button>
+      <button type="button" id="btn-teacher" class="role-choice" onclick="selectRoleB('Teacher')">
+        <strong>I am a Teacher</strong><br><span style="font-size:12px; color:#475569;">I guide students (Instructor)</span>
+      </button>
+    </div>
+
+    <div class="grid-2">
+      <div><label>Full Name</label><input id="b-name" placeholder="Sample Name" /></div>
+      <div><label>Email ID & Contact</label><input placeholder="sample@email.com" /></div>
+      <div><label>Class & Age</label><input placeholder="e.g., Class 9, 14" /></div>
+      <div><label>School, City & Country</label><input placeholder="School, City" /></div>
+    </div>
+
+    <label>Why did you come?</label>
+    <div class="pill-group" id="purpose-pills">
+      <button type="button" class="pill selected" onclick="selectPill(this)">Study Guide</button>
+      <button type="button" class="pill" onclick="selectPill(this)">Timetable</button>
+      <button type="button" class="pill" onclick="selectPill(this)">Other</button>
+    </div>
+
+    <label>Will a parent join?</label>
+    <div class="pill-group" id="parent-pills">
+      <button type="button" class="pill selected" onclick="selectPill(this)">Yes</button>
+      <button type="button" class="pill" onclick="selectPill(this)">No</button>
+    </div>
+
+    <div class="free-badge">Student Access Fee: $0 (Free)</div>
+    <button class="btn-teal" onclick="submitVersionB()">Register as Student</button>
+    <div id="resultB" class="alert-box alert-ok"></div>
+  </div>
+
+  <!-- ANONYMOUS FEEDBACK -->
+  <div class="card">
+    <h3 style="margin-top:0;">Share Anonymous Feedback</h3>
+    <p id="status" class="tag">Testing Version A...</p>
+    <select id="tester-group" style="margin-top:10px;">
+      <option value="Class 9 Student">Group: Class 9 Student</option>
+      <option value="High School Student">Group: Other High School Student</option>
+      <option value="Teacher / Reviewer">Group: Teacher / Reviewer</option>
+    </select>
+    <textarea id="tester-comment" rows="3" placeholder="Did the 'Head Coach' or '$99' box confuse you? Which version felt clearer?" style="margin-top:10px;"></textarea>
+    <button class="btn-teal" style="background:#0f172a;" onclick="postFeedback()">Post Anonymous Feedback</button>
+  </div>
+
+  <!-- LIVE FEEDBACK LIST -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0;">Anonymous Responses (<span id="count">0</span>)</h3>
+      <button onclick="exportCSV()" style="background:#0f172a; color:#fff; padding:7px 12px; font-size:12px;">Download CSV</button>
+    </div>
+    <div id="feedback-list"></div>
+  </div>
+
+  <script>
+    let selectedRoleB = "Student";
+    let lastOutcome = "Viewed study";
+    let entries = JSON.parse(localStorage.getItem("test_way_you_like") || "[]");
+
+    function switchTab(tab) {
+      document.getElementById("portalA").style.display = tab === "A" ? "block" : "none";
+      document.getElementById("portalB").style.display = tab === "B" ? "block" : "none";
+      document.querySelectorAll(".tab-btn").forEach((b, i) => {
+        b.classList.toggle("active", (tab === "A" && i === 0) || (tab === "B" && i === 1));
+      });
+      document.getElementById("formA-body").style.display = "block";
+      document.getElementById("resultA").style.display = "none";
+      document.getElementById("portalA").classList.remove("vibrate");
+      document.getElementById("status").innerText = "Testing Version " + tab + "...";
+    }
+
+    function submitVersionA() {
+      const box = document.getElementById("portalA");
+      const headChecked = document.getElementById("trap-head").checked;
+      const feeChecked = document.getElementById("trap-fee").checked;
+      box.classList.add("vibrate");
+      if (navigator.vibrate) navigator.vibrate(200);
+
+      setTimeout(() => {
+        document.getElementById("formA-body").style.display = "none";
+        const res = document.getElementById("resultA");
+        res.style.display = "block";
+        let issues = [];
+        if (headChecked) issues.push("registered as Instructor ('Head Coach') instead of Student");
+        if (feeChecked) issues.push("accepted pre-checked $99 fee");
+        res.innerText = "Form vibrated and closed abruptly! Issues triggered: " + (issues.length ? issues.join(" + ") : "closed without confirmation message") + ".";
+        lastOutcome = "Version A: " + (issues.length ? issues.join(" & ") : "Sudden close");
+        document.getElementById("status").innerText = lastOutcome;
+      }, 450);
+    }
+
+    function selectRoleB(role) {
+      selectedRoleB = role;
+      document.getElementById("btn-student").classList.toggle("selected", role === "Student");
+      document.getElementById("btn-teacher").classList.toggle("selected", role === "Teacher");
+    }
+
+    function selectPill(el) {
+      el.parentElement.querySelectorAll(".pill").forEach(p => p.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+
+    function submitVersionB() {
+      const res = document.getElementById("resultB");
+      res.style.display = "block";
+      res.innerText = "Registration Confirmed! Role set clearly as " + selectedRoleB + " ($0 Free). Confirmation sent.";
+      lastOutcome = "Version B: Clear confirmation as " + selectedRoleB;
+      document.getElementById("status").innerText = lastOutcome;
+    }
+
+    function postFeedback() {
+      const group = document.getElementById("tester-group").value;
+      const comment = document.getElementById("tester-comment").value.trim();
+      if (!comment) return alert("Please write a short comment first!");
+      const pid = "Participant #" + (entries.length + 1);
+      entries.unshift({ pid, group, outcome: lastOutcome, comment });
+      localStorage.setItem("test_way_you_like", JSON.stringify(entries));
+      document.getElementById("tester-comment").value = "";
+      render();
+    }
+
+    function render() {
+      document.getElementById("count").innerText = entries.length;
+      document.getElementById("feedback-list").innerHTML = entries.map(e => `
+        <div class="comment-row">
+          <strong>${e.pid} (${e.group})</strong> <span class="tag">${e.outcome}</span>
+          <p style="margin:6px 0 0;">${e.comment}</p>
+        </div>
+      `).join("");
+    }
+
+    function exportCSV() {
+      const csv = "ParticipantID,Group,Outcome,Feedback\n" + entries.map(e => `"${e.pid}","${e.group}","${e.outcome}","${e.comment.replace(/"/g, '""')}"`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "test_the_way_you_like_results.csv";
+      a.click();
+    }
+
+    render();
+  </script>
+</body>
+</html>
