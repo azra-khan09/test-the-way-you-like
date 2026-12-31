@@ -181,6 +181,8 @@
       <option value="High School Student">Group: Other High School Student</option>
       <option value="Teacher / Reviewer">Group: Teacher / Reviewer</option>
     </select>
+        <input id="tester-name" placeholder="Your Name (Optional — leave blank to stay anonymous)" style="margin-top:10px;" />
+
     <textarea id="tester-comment" rows="3" placeholder="Did the 'Head Coach' or '$99' box confuse you? Which version felt clearer?" style="margin-top:10px;"></textarea>
     <button type="button" id="send-btn" class="btn-teal" style="background:#0f172a;" onclick="postFeedback()">Submit Private Feedback</button>
     <div id="feedback-thanks" class="alert-box alert-ok"></div>
@@ -285,6 +287,7 @@
     }
 
     async function postFeedback() {
+         const name = document.getElementById("tester-name").value.trim() || "Anonymous";
       const group = document.getElementById("tester-group").value;
       const comment = document.getElementById("tester-comment").value.trim();
       const btn = document.getElementById("send-btn");
@@ -300,6 +303,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
+                        Tester_Name: name,
             Tester_Group: group,
             Test_Outcome: lastOutcome,
             Feedback: comment
