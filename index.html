@@ -49,7 +49,6 @@
     .alert-warn { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
     .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .tag { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-    .comment-row { border-bottom: 1px solid #e2e8f0; padding: 12px 0; }
   </style>
 </head>
 <body>
@@ -61,7 +60,7 @@
   </div>
 
   <div class="card">
-    <strong>The Case Study:</strong> Many students new to online registration portals get misled by ambiguous labels (like picking <em>"Head Coach"</em> thinking it means receiving guidance) or frustrated when a form vibrates and closes without confirming submission. Test both versions below using sample details only—no real personal data needed!
+    <strong>The Case Study:</strong> Many students new to online registration portals get misled by ambiguous labels (like picking <em>"Head Coach"</em> thinking it means receiving guidance) or frustrated when a form vibrates and closes without confirming submission. Test both versions below using sample details only—no real personal data or real payment is involved!
   </div>
 
   <div class="tabs">
@@ -105,7 +104,7 @@
       </label>
 
       <label style="display:flex; align-items:center; gap:8px; margin-top:12px; color:#9f1239;">
-        <input type="checkbox" id="trap-fee" checked style="width:auto;" /> Registration Fee: $99 (Required for access)
+        <input type="checkbox" id="trap-fee" checked style="width:auto;" /> Registration Fee: $99 (Simulated Prototype Only — No Real Charge)
       </label>
 
       <button class="btn-coral" onclick="submitVersionA()">Proceed & Register</button>
@@ -150,9 +149,10 @@
     <div id="resultB" class="alert-box alert-ok"></div>
   </div>
 
-  <!-- ANONYMOUS FEEDBACK -->
+  <!-- PRIVATE FEEDBACK FORM (ONLY YOU SEE SUBMISSIONS) -->
   <div class="card">
-    <h3 style="margin-top:0;">Share Anonymous Feedback</h3>
+    <h3 style="margin-top:0;">Send Private UX Feedback</h3>
+    <p style="font-size:13px; color:#475569; margin-top:0;">Your feedback goes privately to the study researcher and is not shown publicly on this page.</p>
     <p id="status" class="tag">Testing Version A...</p>
     <select id="tester-group" style="margin-top:10px;">
       <option value="Class 9 Student">Group: Class 9 Student</option>
@@ -160,22 +160,15 @@
       <option value="Teacher / Reviewer">Group: Teacher / Reviewer</option>
     </select>
     <textarea id="tester-comment" rows="3" placeholder="Did the 'Head Coach' or '$99' box confuse you? Which version felt clearer?" style="margin-top:10px;"></textarea>
-    <button class="btn-teal" style="background:#0f172a;" onclick="postFeedback()">Post Anonymous Feedback</button>
-  </div>
-
-  <!-- LIVE FEEDBACK LIST -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="margin:0;">Anonymous Responses (<span id="count">0</span>)</h3>
-      <button onclick="exportCSV()" style="background:#0f172a; color:#fff; padding:7px 12px; font-size:12px;">Download CSV</button>
-    </div>
-    <div id="feedback-list"></div>
+    <button id="send-btn" class="btn-teal" style="background:#0f172a;" onclick="postFeedback()">Submit Private Feedback</button>
+    <div id="feedback-thanks" class="alert-box alert-ok"></div>
   </div>
 
   <script>
+    const FORMSPREE_URL = "https://formspree.io/f/mrpkdlre";
+
     let selectedRoleB = "Student";
     let lastOutcome = "Viewed study";
-    let entries = JSON.parse(localStorage.getItem("test_way_you_like") || "[]");
 
     function switchTab(tab) {
       document.getElementById("portalA").style.display = tab === "A" ? "block" : "none";
@@ -228,36 +221,42 @@
       document.getElementById("status").innerText = lastOutcome;
     }
 
-    function postFeedback() {
+    async function postFeedback() {
       const group = document.getElementById("tester-group").value;
       const comment = document.getElementById("tester-comment").value.trim();
+      const btn = document.getElementById("send-btn");
+      const thanks = document.getElementById("feedback-thanks");
+
       if (!comment) return alert("Please write a short comment first!");
-      const pid = "Participant #" + (entries.length + 1);
-      entries.unshift({ pid, group, outcome: lastOutcome, comment });
-      localStorage.setItem("test_way_you_like", JSON.stringify(entries));
-      document.getElementById("tester-comment").value = "";
-      render();
-    }
 
-    function render() {
-      document.getElementById("count").innerText = entries.length;
-      document.getElementById("feedback-list").innerHTML = entries.map(e => `
-        <div class="comment-row">
-          <strong>${e.pid} (${e.group})</strong> <span class="tag">${e.outcome}</span>
-          <p style="margin:6px 0 0;">${e.comment}</p>
-        </div>
-      `).join("");
-    }
+      btn.disabled = true;
+      btn.innerText = "Sending...";
 
-    function exportCSV() {
-      const csv = "ParticipantID,Group,Outcome,Feedback\n" + entries.map(e => `"${e.pid}","${e.group}","${e.outcome}","${e.comment.replace(/"/g, '""')}"`).join("\n");
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-      a.download = "test_the_way_you_like_results.csv";
-      a.click();
-    }
+      try {
+        const response = await fetch(FORMSPREE_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            Tester_Group: group,
+            Test_Outcome: lastOutcome,
+            Feedback: comment
+          })
+        });
 
-    render();
+        if (response.ok) {
+          document.getElementById("tester-comment").value = "";
+          thanks.style.display = "block";
+          thanks.innerText = "Thank you! Your feedback has been sent privately to the researcher.";
+        } else {
+          alert("Could not send feedback. Please try again in a moment.");
+        }
+      } catch (err) {
+        alert("Network error while sending feedback. Please check your connection.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Submit Private Feedback";
+      }
+    }
   </script>
 </body>
 </html>
